@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九型人格测评</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+  .header p {
+    font-size: 14px;
+    color: #888;
+  }
+  .logo {
+    font-size: 36px;
+    margin-bottom: 0.75rem;
+  }
+  .progress-wrap {
+    margin-bottom: 1.75rem;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: #ddd;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7F77DD, #9f99e8);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .question-num {
+    font-size: 11px;
+    color: #bbb;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+  .question-text {
+    font-size: 16px;
+    color: #1a1a1a;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    background: #fafafa;
+    border: 1.5px solid #eee;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: all 0.15s;
+  }
+  .option-btn:hover {
+    background: #f0effe;
+    border-color: #b8b4ee;
+  }
+  .option-btn.selected {
+    background: #EEEDFE;
+    border-color: #7F77DD;
+  }
+  .option-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7F77DD;
+    min-width: 22px;
+    height: 22px;
+    background: #ebe9fd;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .option-btn.selected .option-num {
+    background: #7F77DD;
+    color: #fff;
+  }
+  .option-text {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.5;
+  }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.25rem;
+  }
+  .nav-btn {
+    padding: 10px 22px;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    color: #444;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: #f5f5f5;
+    border-color: #bbb;
+  }
+  .nav-btn.primary {
+    background: #7F77DD;
+    border-color: #7F77DD;
+    color: #fff;
+    font-weight: 500;
+  }
+  .nav-btn.primary:hover:not(:disabled) {
+    background: #6860c8;
+  }
+  .nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Result styles */
+  #result-view { display: none; }
+  .result-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .result-header h2 { font-size: 20px; font-weight: 600; margin-bottom: 0.3rem; }
+  .result-header p { font-size: 14px; color: #888; }
+
+  .main-result-card {
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .type-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    letter-spacing: 0.06em;
+  }
+  .type-big {
+    font-size: 42px;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .type-name {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .type-sub {
+    font-size: 13px;
+    opacity: 0.7;
+    margin-bottom: 1rem;
+  }
+  .type-desc {
+    font-size: 14px;
+    line-height: 1.75;
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+  .motivation-tag {
+    display: inline-block;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    opacity: 0.85;
+    margin-bottom: 1.25rem;
+  }
+  .traits-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .trait-box {
+    background: rgba(255,255,255,0.5);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .trait-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    opacity: 0.6;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .trait-item {
+    font-size: 13px;
+    line-height: 1.7;
+    opacity: 0.85;
+  }
+
+  .scores-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .scores-title {
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .score-label {
+    font-size: 12px;
+    color: #666;
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+  .score-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: #eee;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+  .score-pct {
+    font-size: 12px;
+    color: #aaa;
+    min-width: 34px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .restart-btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    background: #fff;
+    border: 1.5px solid #ddd;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #888;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .restart-btn:hover {
+    background: #f5f5f5;
+    color: #555;
+    border-color: #bbb;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 12px;
+    color: #ccc;
+  }
+
+  @media (max-width: 480px) {
+    .traits-grid { grid-template-columns: 1fr; }
+    body { padding: 1rem 0.75rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Assessment view -->
+  <div id="assessment-view">
+    <div class="header">
+      <div class="logo">🔮</div>
+      <h1>九型人格测评</h1>
+      <p>了解你的性格类型，探索内在动机</p>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progress-text">第 1 题，共 27 题</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <div id="question-area"></div>
+
+    <div class="nav-row">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" disabled>← 上一题</button>
+      <button class="nav-btn primary" id="next-btn" onclick="navigate(1)" disabled>下一题 →</button>
+    </div>
+  </div>
+
+  <!-- Result view -->
+  <div id="result-view">
+    <div class="result-header">
+      <h2>你的测评结果</h2>
+      <p>根据你的回答，主要人格类型如下</p>
+    </div>
+    <div id="result-content"></div>
+    <button class="restart-btn" onclick="restart()">↺ 重新测试</button>
+  </div>
+
+  <div class="footer">九型人格测评 · 仅供参考和自我探索</div>
+</div>
+
+<script>
+const questions = [
+  { text: "我总是努力将事情做得尽善尽美，对自己的错误非常敏感。", type: 1 },
+  { text: "我天生喜欢帮助他人，对他人的需求非常敏感。", type: 2 },
+  { text: "我非常在意自己的形象，渴望被他人认可和欣赏。", type: 3 },
+  { text: "我常常感到自己与众不同，有一种深刻的孤独感。", type: 4 },
+  { text: "我喜欢独处和思考，观察事物胜过参与其中。", type: 5 },
+  { text: "我对未知的事物感到焦虑，喜欢有保障的环境。", type: 6 },
+  { text: "我对生活充满热情，总是寻找新的刺激和冒险。", type: 7 },
+  { text: "我直接强势，不惧挑战，喜欢主导局面。", type: 8 },
+  { text: "我倾向于保持平和，避免冲突，随遇而安。", type: 9 },
+  { text: "对我而言，道德标准和正确行事非常重要。", type: 1 },
+  { text: "我通过付出和照顾他人来感受自身价值。", type: 2 },
+  { text: "设定并实现目标让我充满动力和成就感。", type: 3 },
+  { text: "我常常沉浸在对自身情感的深刻探索中。", type: 4 },
+  { text: "在做决定前，我需要收集大量信息和知识。", type: 5 },
+  { text: "我会预想各种可能出现的问题，提前准备应对方案。", type: 6 },
+  { text: "我的思维跳跃灵活，同时对多个想法感兴趣。", type: 7 },
+  { text: "我不喜欢被人控制，会坚定地捍卫自己的边界。", type: 8 },
+  { text: "维持和谐的关系对我来说非常重要。", type: 9 },
+  { text: "我难以接受不公正，遇到问题总想改善或纠正。", type: 1 },
+  { text: "我善于感知他人的情绪，常常将他人的需求置于自己之前。", type: 2 },
+  { text: "我十分注重效率，讨厌浪费时间在无意义的事情上。", type: 3 },
+  { text: "我拥有强烈的美感，渴望真实而深刻的体验。", type: 4 },
+  { text: "我的私人空间和独处时间对我来说非常珍贵。", type: 5 },
+  { text: "我渴望得到值得信赖的人和稳定体系的支持。", type: 6 },
+  { text: "我乐观开朗，能在大多数情况下找到积极的一面。", type: 7 },
+  { text: "我坦率直接，有时让他人觉得我过于强硬。", type: 8 },
+  { text: "我常常拖延决定，因为我不想打破现有的平衡。", type: 9 },
+];
+
+const typeInfo = {
+  1: { name: "完美主义者", wing: "改革者", emoji: "⚖️",
+    color: "#3B6D11", bg: "#EAF3DE", cardBg: "#d8edbe", badgeBg: "#c5e49e",
+    tagline: "你是一个有原则、有责任感的人，追求改善自我和周围的世界。你拥有高度的道德感和对正确事物的热情。",
+    strengths: ["诚实守信", "自律严谨", "追求卓越", "有责任感"],
+    growth: ["过度批评自己", "难以接受不完美", "内心有压抑的愤怒"],
+    motivation: "渴望做一个好人，避免批评和错误" },
+  2: { name: "给予者", wing: "助人者", emoji: "❤️",
+    color: "#72243E", bg: "#FBEAF0", cardBg: "#f5c8d8", badgeBg: "#f0a8c0",
+    tagline: "你热情、慷慨、有爱心，善于感知他人的需求。你的核心渴望是被爱，并通过帮助他人来实现自身价值。",
+    strengths: ["富有同理心", "热情慷慨", "善于照顾他人", "人际关系好"],
+    growth: ["忽视自身需求", "期待回报的付出", "难以直接表达需求"],
+    motivation: "渴望被爱，通过帮助他人证明自身价值" },
+  3: { name: "成就者", wing: "实干家", emoji: "🏆",
+    color: "#0C447C", bg: "#E6F1FB", cardBg: "#b8d7f5", badgeBg: "#8cbeed",
+    tagline: "你充满活力、有抱负、注重形象，是天生的成功者。你非常在意他人的看法，并渴望通过成就来证明自我价值。",
+    strengths: ["目标明确", "执行力强", "魅力四射", "适应能力强"],
+    growth: ["过度在意他人看法", "忽视真实情感", "工作狂倾向"],
+    motivation: "渴望被认可，通过成就获得价值感" },
+  4: { name: "个人主义者", wing: "浪漫主义者", emoji: "🎭",
+    color: "#3C3489", bg: "#EEEDFE", cardBg: "#cac6f7", badgeBg: "#ada7f0",
+    tagline: "你富有创造力、敏感而内省，渴望真实且有深度的体验。你常感到自己与众不同，总在寻找真正属于自己的身份认同。",
+    strengths: ["创造力丰富", "情感深刻", "审美独特", "真实诚恳"],
+    growth: ["情绪化", "羡慕他人", "沉溺于忧郁"],
+    motivation: "渴望找到真实的自我和独特的身份认同" },
+  5: { name: "观察者", wing: "调查者", emoji: "🔭",
+    color: "#085041", bg: "#E1F5EE", cardBg: "#a8dfd0", badgeBg: "#70c9b2",
+    tagline: "你深思熟虑、博学多识、注重私人空间，是独立的思考者。你用知识和分析来理解世界，并保护自己不被过多的外部需求所淹没。",
+    strengths: ["思维敏锐", "知识渊博", "独立自主", "善于分析"],
+    growth: ["与他人保持距离", "过度收集信息却迟迟不行动", "忽视情感需求"],
+    motivation: "渴望理解世界，保护自己的精力和资源" },
+  6: { name: "忠诚者", wing: "怀疑论者", emoji: "🛡️",
+    color: "#633806", bg: "#FAEEDA", cardBg: "#f5d49a", badgeBg: "#f0bb60",
+    tagline: "你忠诚可靠、有责任感，善于预见风险。你渴望安全感和确定性，通过建立信任关系和忠于所信仰的事物来找到归属。",
+    strengths: ["忠诚可靠", "责任心强", "善于合作", "有先见之明"],
+    growth: ["过度焦虑和多疑", "优柔寡断", "过度依赖权威"],
+    motivation: "渴望安全感，寻求可信赖的支持" },
+  7: { name: "热情者", wing: "享乐主义者", emoji: "✨",
+    color: "#712B13", bg: "#FAECE7", cardBg: "#f5c4ae", badgeBg: "#ef9c78",
+    tagline: "你充满活力、乐观开朗、富有创造力，永远在追寻新的体验。你热爱自由和可能性，并渴望人生充满快乐和冒险。",
+    strengths: ["乐观积极", "富有创造力", "思维开阔", "充满活力"],
+    growth: ["难以专注", "逃避负面情绪", "过度消费体验"],
+    motivation: "渴望满足和快乐，避免痛苦和限制" },
+  8: { name: "挑战者", wing: "保护者", emoji: "🦁",
+    color: "#791F1F", bg: "#FCEBEB", cardBg: "#f5b8b8", badgeBg: "#ed8888",
+    tagline: "你自信强大、果断直接，天生具有领导力。你重视自主权，不惧挑战权威，致力于保护自己和弱势群体。",
+    strengths: ["决断力强", "天生领袖", "直率坦诚", "保护弱小"],
+    growth: ["过于强势霸道", "难以示弱", "容易与他人起冲突"],
+    motivation: "渴望自主，避免被他人控制" },
+  9: { name: "和平者", wing: "调停者", emoji: "☮️",
+    color: "#3a3937", bg: "#F1EFE8", cardBg: "#d8d6cf", badgeBg: "#bdbcb5",
+    tagline: "你平和包容、善解人意、善于调解，是天生的调停者。你珍视内心的宁静与和谐，并努力维护与他人及世界的良好关系。",
+    strengths: ["包容接纳", "善于调解", "平静稳定", "善解人意"],
+    growth: ["回避冲突", "压抑自身需求", "难以确立优先级"],
+    motivation: "渴望内心平静，维系与他人的和谐关系" },
+};
+
+const barColors = {
+  1:"#639922",2:"#D4537E",3:"#378ADD",4:"#7F77DD",5:"#1D9E75",
+  6:"#EF9F27",7:"#D85A30",8:"#E24B4A",9:"#888780"
+};
+
+const optionLabels = ["完全不符合", "不太符合", "有些符合", "比较符合", "完全符合"];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+function renderQuestion() {
+  const q = questions[current];
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("progress-text").textContent = `第 ${current + 1} 题，共 ${questions.length} 题`;
+  document.getElementById("progress-pct").textContent = pct + "%";
+
+  document.getElementById("question-area").innerHTML = `
+    <div class="question-card">
+      <div class="question-num">QUESTION ${current + 1} / ${questions.length}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="options">
+        ${optionLabels.map((label, i) => `
+          <button class="option-btn ${answers[current] === i ? 'selected' : ''}" onclick="selectAnswer(${i})">
+            <span class="option-num">${i + 1}</span>
+            <span class="option-text">${label}</span>
+          </button>
+        `).join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("prev-btn").disabled = current === 0;
+  document.getElementById("next-btn").disabled = answers[current] === null;
+  document.getElementById("next-btn").textContent = current === questions.length - 1 ? "查看结果 ✓" : "下一题 →";
+}
+
+function selectAnswer(val) {
+  answers[current] = val;
+  renderQuestion();
+}
+
+function navigate(dir) {
+  if (dir === 1 && current === questions.length - 1) {
+    showResult();
+    return;
+  }
+  current = Math.max(0, Math.min(questions.length - 1, current + dir));
+  renderQuestion();
+}
+
+function showResult() {
+  const scores = {};
+  for (let t = 1; t <= 9; t++) scores[t] = 0;
+  questions.forEach((q, i) => {
+    if (answers[i] !== null) scores[q.type] += answers[i];
+  });
+
+  const maxScore = Math.max(...Object.values(scores));
+  const topType = parseInt(Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0]);
+  const info = typeInfo[topType];
+  const maxPossible = 4 * 3;
+
+  const sortedTypes = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+
+  document.getElementById("assessment-view").style.display = "none";
+  document.getElementById("result-view").style.display = "block";
+
+  document.getElementById("result-content").innerHTML = `
+    <div class="main-result-card" style="background:${info.bg};">
+      <div class="type-badge" style="background:${info.badgeBg}; color:${info.color};">九型人格</div>
+      <div class="type-big">${info.emoji} ${topType}号</div>
+      <div class="type-name" style="color:${info.color};">${info.name}</div>
+      <div class="type-sub" style="color:${info.color};">别称：${info.wing}</div>
+      <div class="type-desc" style="color:${info.color};">${info.tagline}</div>
+      <div class="motivation-tag" style="background:${info.badgeBg}; color:${info.color};">💡 核心动机：${info.motivation}</div>
+      <div class="traits-grid">
+        <div class="trait-box" style="background:${info.cardBg}50;">
+          <div class="trait-label" style="color:${info.color};">✦ 优势特质</div>
+          ${info.strengths.map(s=>`<div class="trait-item" style="color:${info.color};">• ${s}</div>`).join("")}
+        </div>
+        <div class="trait-box" style="background:${info.cardBg}50;">
+          <div class="trait-label" style="color:${info.color};">△ 成长方向</div>
+          ${info.growth.map(g=>`<div class="trait-item" style="color:${info.color};">• ${g}</div>`).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="scores-card">
+      <div class="scores-title">各类型得分分布</div>
+      ${sortedTypes.map(([t, s]) => `
+        <div class="score-row">
+          <span class="score-label">${t}号 · ${typeInfo[t].name}</span>
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width:${Math.round((s/maxPossible)*100)}%; background:${barColors[t]};"></div>
+          </div>
+          <span class="score-pct">${Math.round((s/maxPossible)*100)}%</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById("result-view").style.display = "none";
+  document.getElementById("assessment-view").style.display = "block";
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
